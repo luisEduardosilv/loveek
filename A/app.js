@@ -1,0 +1,160 @@
+/* Protótipo A — comum + catálogo (tela inicial) */
+(function () {
+  const L = window.LOVEEK;
+
+  const WHATS_ICON =
+    '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+  window.WHATS_ICON = WHATS_ICON;
+
+  const TODAS = L.variantes();
+  function curto(produto) {
+    return produto.nome.replace(/^Camiseta /, "");
+  }
+  function numero(v) {
+    return String(TODAS.findIndex(function (x) { return x.id === v.id; }) + 1).padStart(3, "0");
+  }
+
+  // Revelar ao rolar
+  const observador = "IntersectionObserver" in window
+    ? new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("revela--visto");
+          observador.unobserve(e.target);
+        });
+      }, { rootMargin: "0px 0px -6% 0px" })
+    : null;
+  function revelar(escopo) {
+    escopo.querySelectorAll(".revela").forEach(function (el) {
+      if (el.classList.contains("revela--visto")) return;
+      if (observador) observador.observe(el); else el.classList.add("revela--visto");
+    });
+  }
+
+  function cardHTML(v, i) {
+    const esgotado = !L.temEstoque(v);
+    const svg = { cor: v.cor.hex, tinta: v.cor.tinta, estampa: v.produto.estampa, label: v.produto.nome + " " + v.cor.nome };
+    const tamanhos = L.TAMANHOS.map(function (t) {
+      return '<li class="' + (v.estoque[t] ? "" : "out") + '">' + t + "</li>";
+    }).join("");
+    return (
+      '<a class="card revela' + (esgotado ? " card--out" : "") + '" href="produto.html?p=' + v.id + '" style="--i:' + (i % 8) + '">' +
+        '<div class="card__tile">' +
+          '<span class="card__num" aria-hidden="true">' + numero(v) + "</span>" +
+          teeSVG(Object.assign({ vista: "costas", className: "costas" }, svg)) +
+          teeSVG(Object.assign({ vista: "frente", className: "frente" }, svg)) +
+          (esgotado ? '<span class="card__selo">Esgotado</span>' : "") +
+        "</div>" +
+        '<div class="card__info"><h3 class="card__nome">' + curto(v.produto) + "<span>" + v.cor.nome + "</span></h3>" +
+          '<span class="preco">' + L.brl(v.produto.preco) + "</span></div>" +
+        '<ul class="card__tamanhos" aria-label="Tamanhos disponíveis">' + tamanhos + "</ul>" +
+      "</a>"
+    );
+  }
+
+  window.LOVEEK_UI = { curto: curto, numero: numero, cardHTML: cardHTML, revelar: revelar };
+
+  // Marca, WhatsApp e elementos compartilhados
+  const porId = function (id) { return document.getElementById(id); };
+  const logoTopo = porId("logo-topo");
+  if (logoTopo) logoTopo.innerHTML = logo("wordmark");
+  const coracaoHero = porId("coracao-hero");
+  if (coracaoHero) coracaoHero.innerHTML = logo("coracao");
+  const coracaoRodape = porId("coracao-rodape");
+  if (coracaoRodape) coracaoRodape.innerHTML = logo("coracao");
+  const wordmarkRodape = porId("wordmark-rodape");
+  if (wordmarkRodape) wordmarkRodape.innerHTML = logo("wordmark");
+  const coracaoVazio = porId("coracao-vazio");
+  if (coracaoVazio) coracaoVazio.innerHTML = logo("coracao");
+  const fala = L.linkWhatsApp("Olá, LoveeK!");
+  const whatsRodape = porId("whats-rodape");
+  if (whatsRodape) whatsRodape.href = fala;
+  const whatsFlutuante = porId("whats-flutuante");
+  if (whatsFlutuante) { whatsFlutuante.href = fala; whatsFlutuante.innerHTML = WHATS_ICON; }
+  revelar(document);
+
+  // Herói: o coração chega aberto e fecha
+  const hero = document.querySelector(".hero");
+  if (hero) {
+    requestAnimationFrame(function () { requestAnimationFrame(function () { hero.classList.remove("hero--aberto"); }); });
+    // ...e vai se abrindo conforme a página rola (é o que dá movimento no celular, onde não há hover)
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let pedido = false;
+      const atualizar = function () {
+        pedido = false;
+        const altura = hero.offsetHeight || 1;
+        const p = Math.min(1, Math.max(0, window.scrollY / (altura * 0.7)));
+        hero.style.setProperty("--rolagem", (1 - Math.pow(1 - p, 2)).toFixed(3));
+        hero.classList.toggle("hero--rolou", p > 0.01);
+      };
+      const aoRolar = function () {
+        if (pedido) return;
+        pedido = true;
+        requestAnimationFrame(atualizar);
+      };
+      window.addEventListener("scroll", aoRolar, { passive: true });
+      window.addEventListener("resize", aoRolar);
+      atualizar();
+    }
+  }
+
+  // Faixa de marca
+  const faixa = porId("faixa");
+  if (faixa) {
+    const itens = ["Loveek®", "Drop 001", "Oversized", "Urban Culture", "Originalidade", "Seja."];
+    const grupo = '<div class="faixa__grupo">' + itens.map(function (t) {
+      return '<span class="faixa__item">' + t + '</span><svg viewBox="13.5 29.5 436.5 394" aria-hidden="true" focusable="false"><use href="#lk-coracao"/></svg>';
+    }).join("") + "</div>";
+    faixa.innerHTML = grupo + grupo;
+  }
+
+  const grade = porId("grade");
+  if (!grade) return;
+
+  const contagem = porId("contagem");
+  const vazio = porId("vazio");
+  const busca = porId("busca");
+  const tamanhos = porId("tamanhos");
+  const ordem = porId("ordem");
+  const estado = { busca: "", tamanho: null, ordem: "destaque" };
+
+  L.TAMANHOS.forEach(function (t) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = t;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", function () {
+      estado.tamanho = estado.tamanho === t ? null : t;
+      tamanhos.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+      if (estado.tamanho) b.setAttribute("aria-pressed", "true");
+      render();
+    });
+    tamanhos.appendChild(b);
+  });
+
+  busca.addEventListener("input", function () { estado.busca = busca.value.trim().toLowerCase(); render(); });
+  ordem.addEventListener("change", function () { estado.ordem = ordem.value; render(); });
+  porId("limpar").addEventListener("click", function () {
+    estado.busca = ""; estado.tamanho = null; estado.ordem = "destaque";
+    busca.value = ""; ordem.value = "destaque";
+    tamanhos.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+    render();
+  });
+
+  function render() {
+    let lista = TODAS.filter(function (v) {
+      const alvo = (v.produto.nome + " " + v.cor.nome).toLowerCase();
+      if (estado.busca && !alvo.includes(estado.busca)) return false;
+      if (estado.tamanho && !v.estoque[estado.tamanho]) return false;
+      return true;
+    });
+    if (estado.ordem === "menor-preco") lista = lista.slice().sort(function (a, b) { return a.produto.preco - b.produto.preco; });
+    if (estado.ordem === "maior-preco") lista = lista.slice().sort(function (a, b) { return b.produto.preco - a.produto.preco; });
+    grade.innerHTML = lista.map(cardHTML).join("");
+    vazio.hidden = lista.length > 0;
+    contagem.textContent = lista.length + (lista.length === 1 ? " peça" : " peças");
+    revelar(grade);
+  }
+
+  render();
+})();

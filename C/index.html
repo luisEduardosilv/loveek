@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOVEEK® — Catálogo 001</title>
+<link rel="stylesheet" href="../_base/fontes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="topo__logo" href="index.html" aria-label="Loveek — início" id="logo-topo"></a>
+  <label class="topo__busca mono">
+    <span>Buscar</span>
+    <input id="busca" type="search" placeholder="modelo ou cor" autocomplete="off">
+  </label>
+  <nav class="topo__nav mono" aria-label="Principal">
+    <a href="#catalogo">Catálogo 001</a>
+    <a href="https://www.instagram.com/loveek.streetwear" target="_blank" rel="noopener">Instagram</a>
+    <a id="whats-topo" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  </nav>
+</header>
+
+<main class="corpo">
+  <div class="conteudo">
+    <section class="hero">
+      <p class="mono hero__rotulo">Camisetas oversized · Oversized · Urban Culture · Originalidade</p>
+      <h1>Camisetas<br><em>oversized</em></h1>
+      <ul class="hero__dados mono">
+        <li id="dado-modelos">modelos</li>
+        <li id="dado-variantes">variações</li>
+        <li>P ao XG</li>
+        <li>Pedido pelo WhatsApp</li>
+      </ul>
+    </section>
+
+    <section id="catalogo" class="indice">
+      <div class="indice__ctl mono">
+        <span id="contagem"></span>
+        <label> tamanho
+          <select id="tamanho">
+            <option value="">todos</option>
+          </select>
+        </label>
+        <label> ordenar
+          <select id="ordem">
+            <option value="destaque">catálogo</option>
+            <option value="menor-preco">menor preço</option>
+            <option value="maior-preco">maior preço</option>
+          </select>
+        </label>
+      </div>
+      <div class="indice__cab mono" aria-hidden="true">
+        <span>nº / modelo</span>
+        <span>tamanhos</span>
+        <span>preço</span>
+        <span></span>
+      </div>
+      <ol class="linhas" id="linhas"></ol>
+      <p class="vazio mono" id="vazio" hidden>Sem resultado para esse filtro.</p>
+    </section>
+  </div>
+
+  <aside class="previsao" id="previsao" aria-live="polite"></aside>
+</main>
+
+<footer class="rodape mono">
+  <img src="../_base/loveek-logo.jpg" alt="" width="48" height="48">
+  <span>LoveeK® | Streetwear — Seja.</span>
+  <a href="https://www.instagram.com/loveek.streetwear" target="_blank" rel="noopener">Instagram</a>
+  <a id="whats-rodape" href="#" target="_blank" rel="noopener">WhatsApp</a>
+</footer>
+
+<script src="../_base/dados.js"></script>
+<script src="../_base/tee.js"></script>
+<script src="../_base/marca/marca.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
