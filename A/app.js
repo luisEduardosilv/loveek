@@ -109,6 +109,35 @@
     }
   }
 
+  // Rolagem até o catálogo com duração definida (a animação padrão do navegador é rápida demais).
+  // Vale para o coração e para os atalhos "Ver catálogo", "Catálogo" e "Voltar ao topo".
+  const movimentoReduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function rolarAte(alvo, duracao) {
+    const inicioY = window.scrollY;
+    const folga = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--topo")) + 16;
+    const destinoY = Math.max(0, alvo.getBoundingClientRect().top + inicioY - folga);
+    const distancia = destinoY - inicioY;
+    const inicio = performance.now();
+    const passo = function (agora) {
+      const t = Math.min(1, (agora - inicio) / duracao);
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      window.scrollTo({ top: inicioY + distancia * e, left: 0, behavior: "instant" });
+      if (t < 1) requestAnimationFrame(passo);
+      else alvo.focus({ preventScroll: true });
+    };
+    requestAnimationFrame(passo);
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    if (a.classList.contains("pular")) return;
+    a.addEventListener("click", function (e) {
+      const alvo = document.getElementById(a.getAttribute("href").slice(1));
+      if (!alvo) return;
+      e.preventDefault();
+      if (movimentoReduzido) { alvo.scrollIntoView(); alvo.focus({ preventScroll: true }); return; }
+      rolarAte(alvo, a.getAttribute("href") === "#inicio" ? 1200 : 1500);
+    });
+  });
+
   // Faixa de marca: um trecho é mais estreito que a tela, então ele é repetido até cobrir o dobro da
   // largura e o ciclo desliza exatamente um trecho — assim não sobra vão no fim em nenhuma tela.
   const faixa = porId("faixa");
