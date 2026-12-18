@@ -109,14 +109,27 @@
     }
   }
 
-  // Faixa de marca
+  // Faixa de marca: um trecho é mais estreito que a tela, então ele é repetido até cobrir o dobro da
+  // largura e o ciclo desliza exatamente um trecho — assim não sobra vão no fim em nenhuma tela.
   const faixa = porId("faixa");
   if (faixa) {
     const itens = ["Loveek®", "Drop 001", "Oversized", "Urban Culture", "Originalidade", "Seja."];
+    const coracao = '<svg viewBox="13.5 29.5 436.5 394" aria-hidden="true" focusable="false"><use href="#lk-coracao"/></svg>';
     const grupo = '<div class="faixa__grupo">' + itens.map(function (t) {
-      return '<span class="faixa__item">' + t + '</span><svg viewBox="13.5 29.5 436.5 394" aria-hidden="true" focusable="false"><use href="#lk-coracao"/></svg>';
+      return '<span class="faixa__item">' + t + coracao + "</span>";
     }).join("") + "</div>";
-    faixa.innerHTML = grupo + grupo;
+    const montar = function () {
+      faixa.innerHTML = grupo;
+      const largura = Math.max(faixa.firstElementChild.getBoundingClientRect().width, 1);
+      const copias = Math.max(2, Math.ceil((window.innerWidth * 2) / largura));
+      faixa.innerHTML = grupo.repeat(copias);
+      faixa.style.setProperty("--copias", copias);
+      faixa.style.animationDuration = (largura / 42).toFixed(2) + "s";
+    };
+    montar();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(montar);
+    let alarme;
+    window.addEventListener("resize", function () { clearTimeout(alarme); alarme = setTimeout(montar, 200); });
   }
 
   const grade = porId("grade");

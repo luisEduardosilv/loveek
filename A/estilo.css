@@ -89,11 +89,12 @@ h1, h2, h3, p { margin: 0; }
 
 /* Faixa de marca */
 .faixa { overflow: hidden; background: var(--fg); color: var(--bg); }
-.faixa__trilho { display: flex; width: max-content; animation: rolar 46s linear infinite; }
+.faixa__trilho { display: flex; width: max-content; animation: rolar 18s linear infinite; }
 .faixa__grupo { display: flex; flex: none; }
-.faixa__item { display: flex; align-items: center; gap: 28px; padding: 11px 14px 11px 28px; font-family: var(--display); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.faixa__item { display: flex; align-items: center; gap: 26px; padding: 11px 26px 11px 0; font-family: var(--display); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .faixa__item svg { width: 18px; height: 16.2px; fill: currentColor; flex: none; }
-@keyframes rolar { to { transform: translateX(-50%); } }
+/* desliza exatamente um trecho: -100% dividido pelo número de cópias (--copias vem do JS) */
+@keyframes rolar { to { transform: translateX(calc(-100% / var(--copias, 2))); } }
 
 /* Catálogo */
 .catalogo { max-width: var(--max); margin: 0 auto; padding: 64px var(--gut) 120px; }
@@ -262,7 +263,7 @@ table.medidas th { color: var(--mut); }
   .hero__info--a, .hero__info--c, .hero__info--d { left: var(--gut); right: var(--gut); }
   .hero__info--c { bottom: 62px; max-width: none; }
   .hero__info--d { bottom: 22px; }
-  .faixa__item { font-size: 17px; gap: 20px; padding: 9px 10px 9px 20px; }
+  .faixa__item { font-size: 17px; gap: 20px; padding: 9px 20px 9px 0; }
   .catalogo { padding-top: 44px; }
   .catalogo__cab { display: block; }
   .catalogo__cab h2 { font-size: 56px; }
