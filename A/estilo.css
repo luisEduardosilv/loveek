@@ -20,7 +20,7 @@
   --gut: 24px;
   --topo: 64px;
   color-scheme: dark;
-  transition: --bg .7s ease, --fg .7s ease, --mut .7s ease, --linha .7s ease;
+  transition: --bg 1.6s ease-in-out, --fg 1.6s ease-in-out, --mut 1.6s ease-in-out, --linha 1.6s ease-in-out;
 }
 /* Tema claro: entra quando a camiseta escolhida é clara. Cinza claro, nunca branco forte. */
 :root.tema-claro {
