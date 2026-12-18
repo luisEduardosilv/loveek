@@ -52,7 +52,18 @@
     );
   }
 
-  window.LOVEEK_UI = { curto: curto, numero: numero, cardHTML: cardHTML, revelar: revelar };
+  // Tema de onde a pessoa veio: as páginas entram com ele e fazem fade até o próprio tema.
+  const CHAVE_TEMA = "loveekTema";
+  let temaAnterior = null;
+  try { temaAnterior = sessionStorage.getItem(CHAVE_TEMA); } catch (e) {}
+  function gravarTema(claro) {
+    try { sessionStorage.setItem(CHAVE_TEMA, claro ? "claro" : "escuro"); } catch (e) {}
+  }
+  function aposPrimeiroPintura(fn) {
+    requestAnimationFrame(function () { setTimeout(fn, 90); });
+  }
+
+  window.LOVEEK_UI = { curto: curto, numero: numero, cardHTML: cardHTML, revelar: revelar, temaAnterior: temaAnterior, gravarTema: gravarTema, aposPrimeiroPintura: aposPrimeiroPintura };
 
   // Marca, WhatsApp e elementos compartilhados
   const porId = function (id) { return document.getElementById(id); };
@@ -110,6 +121,12 @@
 
   const grade = porId("grade");
   if (!grade) return;
+
+  // Catálogo é sempre preto: se a pessoa veio de uma página clara, entra claro e faz o fade para o preto.
+  gravarTema(false);
+  if (temaAnterior === "claro") {
+    aposPrimeiroPintura(function () { document.documentElement.classList.remove("tema-claro"); });
+  }
 
   const contagem = porId("contagem");
   const vazio = porId("vazio");

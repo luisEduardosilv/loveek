@@ -11,6 +11,7 @@
   let variante = L.variantePorId(params.get("p")) || L.variantes()[0];
   let tamanho = null;
   let vista = "costas";
+  let primeiraRenderizacao = true;
 
   function svg(v, vistaAtual, extra) {
     return teeSVG(Object.assign({
@@ -46,10 +47,23 @@
     const mesma = L.variantes().filter(function (x) { return x.produto === p; });
     const outras = L.variantes().filter(function (x) { return x.produto !== p; }).slice(0, 4);
     document.title = p.nome + " — LOVEEK®";
-    // A página assume a camiseta: cor clara → tema claro (com fade), escura → tema preto.
-    document.documentElement.classList.toggle("tema-claro", !!v.cor.claro);
+    // A página assume a camiseta: cor clara → tema claro, escura → tema preto.
+    // Na primeira renderização a página entra com o tema de onde a pessoa veio (catálogo preto,
+    // ou claro se vinha de outro produto) e faz o fade até o tema da camiseta.
+    const claro = !!v.cor.claro;
+    const raiz = document.documentElement;
+    if (primeiraRenderizacao) {
+      primeiraRenderizacao = false;
+      UI.aposPrimeiroPintura(function () {
+        raiz.classList.toggle("tema-claro", claro);
+        UI.gravarTema(claro);
+      });
+    } else {
+      raiz.classList.toggle("tema-claro", claro);
+      UI.gravarTema(claro);
+    }
     const metaTema = document.getElementById("cor-tema");
-    if (metaTema) metaTema.setAttribute("content", v.cor.claro ? "#d2cfc8" : "#0b0b0c");
+    if (metaTema) metaTema.setAttribute("content", claro ? "#d2cfc8" : "#0b0b0c");
     if (params.get("p") !== v.id) {
       params.set("p", v.id);
       history.replaceState(null, "", "produto.html?" + params.toString());
