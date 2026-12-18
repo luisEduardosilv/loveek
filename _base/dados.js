@@ -15,9 +15,10 @@ window.LOVEEK = (function () {
     XG: [66, 80, 27],
   };
 
+  // claro: true → a página do produto troca para o tema claro (fundo cinza claro) com fade.
   const CORES = {
     preto: { nome: "Preto", hex: "#17171A", tinta: "#EFECE4" },
-    off: { nome: "Off-white", hex: "#F1EEE7", tinta: "#17171A" },
+    off: { nome: "Off-white", hex: "#F1EEE7", tinta: "#17171A", claro: true },
     chumbo: { nome: "Chumbo", hex: "#4C5058", tinta: "#EFECE4" },
   };
 

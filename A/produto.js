@@ -46,6 +46,10 @@
     const mesma = L.variantes().filter(function (x) { return x.produto === p; });
     const outras = L.variantes().filter(function (x) { return x.produto !== p; }).slice(0, 4);
     document.title = p.nome + " — LOVEEK®";
+    // A página assume a camiseta: cor clara → tema claro (com fade), escura → tema preto.
+    document.documentElement.classList.toggle("tema-claro", !!v.cor.claro);
+    const metaTema = document.getElementById("cor-tema");
+    if (metaTema) metaTema.setAttribute("content", v.cor.claro ? "#d2cfc8" : "#0b0b0c");
     if (params.get("p") !== v.id) {
       params.set("p", v.id);
       history.replaceState(null, "", "produto.html?" + params.toString());

@@ -1,4 +1,10 @@
 /* Protótipo A — Preto editorial */
+/* As cores-base são registradas para poderem fazer fade quando a página troca de tema. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #0b0b0c; }
+@property --fg { syntax: "<color>"; inherits: true; initial-value: #f1eee7; }
+@property --mut { syntax: "<color>"; inherits: true; initial-value: #8f8c85; }
+@property --linha { syntax: "<color>"; inherits: true; initial-value: #2a2a2d; }
+
 :root {
   --bg: #0b0b0c;
   --fg: #f1eee7;
@@ -6,12 +12,24 @@
   --linha: #2a2a2d;
   --tile: #e3e0d7;
   --tinta: #17171a;
+  --seta: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23f1eee7' stroke-width='1.5'/></svg>");
   --display: "Anton", Impact, sans-serif;
   --ui: "Archivo", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   --max: 1360px;
   --gut: 24px;
   --topo: 64px;
+  color-scheme: dark;
+  transition: --bg .7s ease, --fg .7s ease, --mut .7s ease, --linha .7s ease;
+}
+/* Tema claro: entra quando a camiseta escolhida é clara. Cinza claro, nunca branco forte. */
+:root.tema-claro {
+  --bg: #d2cfc8;
+  --fg: #161619;
+  --mut: #69665f;
+  --linha: #b3b0a9;
+  --seta: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23161619' stroke-width='1.5'/></svg>");
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: calc(var(--topo) + 16px); }
@@ -98,7 +116,7 @@ h1, h2, h3, p { margin: 0; }
 .tamanhos button:hover { border-color: var(--fg); }
 .tamanhos button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .ordem { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
-.ordem select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--linha); background: var(--bg) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23f1eee7' stroke-width='1.5'/></svg>") no-repeat right 12px center / 12px; color: var(--fg); font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
+.ordem select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--linha); background: var(--bg) var(--seta) no-repeat right 12px center / 12px; color: var(--fg); font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
 
 .grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 16px; }
 .card { display: block; }
@@ -159,7 +177,7 @@ h1, h2, h3, p { margin: 0; }
 .caimento svg { width: 16px; height: 14.4px; flex: none; }
 .cta { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 62px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .cta svg { width: 20px; height: 20px; }
-.cta:hover { background: #fff; }
+.cta:hover { filter: brightness(1.14); }
 .cta[aria-disabled="true"] { background: none; color: var(--mut); border: 1px solid var(--linha); cursor: not-allowed; }
 .acordeoes { margin-top: 8px; border-top: 1px solid var(--linha); }
 .acordeoes details { border-bottom: 1px solid var(--linha); }
@@ -192,7 +210,7 @@ table.medidas th { color: var(--mut); }
 /* WhatsApp flutuante */
 .whats { position: fixed; right: 24px; bottom: 24px; z-index: 25; width: 56px; height: 56px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; }
 .whats svg { width: 26px; height: 26px; }
-.whats:hover { background: #fff; }
+.whats:hover { filter: brightness(1.14); }
 
 /* Barra fixa no mobile */
 .barra-mobile { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px var(--gut) calc(10px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--linha); }
@@ -208,6 +226,7 @@ table.medidas th { color: var(--mut); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .faixa__trilho { animation: none; }
+  :root { transition: none; }
   .logo__e, .logo__d, .revela { transition: none; animation: none; }
   .revela { opacity: 1; transform: none; }
 }
