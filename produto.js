@@ -4,21 +4,13 @@
   const UI = window.LOVEEK_UI;
   const main = document.getElementById("produto");
   const barra = document.getElementById("barra-mobile");
-  const VISTAS = [["costas", "Costas"], ["frente", "Frente"], ["detalhe", "Estampa"]];
   const CORACAO = '<svg viewBox="13.5 29.5 436.5 394" aria-hidden="true" focusable="false" fill="currentColor"><use href="#lk-coracao"/></svg>';
 
   const params = new URLSearchParams(location.search);
   let variante = L.variantePorId(params.get("p")) || L.variantes()[0];
   let tamanho = null;
-  let vista = "costas";
+  let vista = "frente";
   let primeiraRenderizacao = true;
-
-  function svg(v, vistaAtual, extra) {
-    return teeSVG(Object.assign({
-      cor: v.cor.hex, tinta: v.cor.tinta, estampa: v.produto.estampa, vista: vistaAtual,
-      label: v.produto.nome + " " + v.cor.nome,
-    }, extra || {}));
-  }
 
   function tamButtons(v) {
     return L.TAMANHOS.map(function (t) {
@@ -38,7 +30,7 @@
       const m = L.MEDIDAS[t];
       return "<tr><th>" + t + "</th><td>" + m[0] + " cm</td><td>" + m[1] + " cm</td><td>" + m[2] + " cm</td></tr>";
     }).join("");
-    return '<table class="medidas"><thead><tr><th>Tamanho</th><th>Largura</th><th>Comprimento</th><th>Manga</th></tr></thead><tbody>' + linhas + "</tbody></table>";
+    return '<p class="nota">' + L.NOTA_MEDIDAS + '</p><table class="medidas"><thead><tr><th>Tamanho</th><th>Largura</th><th>Comprimento</th><th>Manga</th></tr></thead><tbody>' + linhas + "</tbody></table>";
   }
 
   function render() {
@@ -75,13 +67,15 @@
         '<div class="galeria">' +
           '<div class="galeria__principal">' +
             '<span class="galeria__num" aria-hidden="true">nº ' + UI.numero(v) + "</span>" +
-            '<span id="principal">' + svg(v, vista) + "</span>" +
+            L.fotoHTML(v, vista, { eager: true, sizes: "(min-width: 861px) 50vw, 100vw" }) +
           "</div>" +
-          '<div class="galeria__miniaturas" role="tablist" aria-label="Fotos">' +
-            VISTAS.map(function (x) {
-              return '<button type="button" role="tab" data-vista="' + x[0] + '" aria-selected="' + (vista === x[0]) + '" title="' + x[1] + '">' + svg(v, x[0]) + "</button>";
-            }).join("") +
-          "</div>" +
+          (v.vistas.length > 1 ?
+            '<div class="galeria__miniaturas" role="tablist" aria-label="Fotos">' +
+              v.vistas.map(function (x) {
+                return '<button type="button" role="tab" data-vista="' + x + '" aria-selected="' + (vista === x) + '">' +
+                  L.fotoHTML(v, x, { sizes: "(min-width: 861px) 17vw, 30vw" }) + "</button>";
+              }).join("") +
+            "</div>" : "") +
         "</div>" +
         '<div class="compra">' +
           '<p class="migalha mono"><a href="index.html#catalogo">Catálogo</a><span aria-hidden="true">/</span><a href="index.html#catalogo">Drop 001</a><span aria-hidden="true">/</span><span>nº ' + UI.numero(v) + "</span></p>" +
@@ -123,6 +117,7 @@
     if (cor) {
       variante = L.variantePorId(cor.getAttribute("data-cor"));
       if (tamanho && !variante.estoque[tamanho]) tamanho = null;
+      if (variante.vistas.indexOf(vista) === -1) vista = "frente";
       render();
     } else if (tam && !tam.disabled) {
       tamanho = tam.getAttribute("data-tam") === tamanho ? null : tam.getAttribute("data-tam");

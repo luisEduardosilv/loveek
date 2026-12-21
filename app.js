@@ -8,7 +8,7 @@
 
   const TODAS = L.variantes();
   function curto(produto) {
-    return produto.nome.replace(/^Camiseta /, "");
+    return produto.nome;
   }
   function numero(v) {
     return String(TODAS.findIndex(function (x) { return x.id === v.id; }) + 1).padStart(3, "0");
@@ -31,9 +31,9 @@
     });
   }
 
+  const TAMANHO_CARD = "(min-width: 641px) 30vw, 50vw";
   function cardHTML(v, i) {
     const esgotado = !L.temEstoque(v);
-    const svg = { cor: v.cor.hex, tinta: v.cor.tinta, estampa: v.produto.estampa, label: v.produto.nome + " " + v.cor.nome };
     const tamanhos = L.TAMANHOS.map(function (t) {
       return '<li class="' + (v.estoque[t] ? "" : "out") + '">' + t + "</li>";
     }).join("");
@@ -41,8 +41,9 @@
       '<a class="card revela' + (esgotado ? " card--out" : "") + '" href="produto.html?p=' + v.id + '" style="--i:' + (i % 8) + '">' +
         '<div class="card__tile">' +
           '<span class="card__num" aria-hidden="true">' + numero(v) + "</span>" +
-          teeSVG(Object.assign({ vista: "costas", className: "costas" }, svg)) +
-          teeSVG(Object.assign({ vista: "frente", className: "frente" }, svg)) +
+          // Frente sempre visível; as costas aparecem no hover, onde existe foto das costas.
+          L.fotoHTML(v, "frente", { classe: "card__foto card__foto--frente", sizes: TAMANHO_CARD }) +
+          (v.vistas.indexOf("costas") !== -1 ? L.fotoHTML(v, "costas", { classe: "card__foto card__foto--costas", sizes: TAMANHO_CARD }) : "") +
           (esgotado ? '<span class="card__selo">Esgotado</span>' : "") +
         "</div>" +
         '<div class="card__info"><h3 class="card__nome">' + curto(v.produto) + "<span>" + v.cor.nome + "</span></h3>" +

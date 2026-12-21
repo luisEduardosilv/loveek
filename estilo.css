@@ -1,15 +1,18 @@
 /* Protótipo A — Preto editorial */
+/* --verm é o vermelho da marca, medido nos stories do Instagram (#fe2820): pedido, seleção e detalhe. */
 /* As cores-base são registradas para poderem fazer fade quando a página troca de tema. */
 @property --bg { syntax: "<color>"; inherits: true; initial-value: #0b0b0c; }
 @property --fg { syntax: "<color>"; inherits: true; initial-value: #f1eee7; }
 @property --mut { syntax: "<color>"; inherits: true; initial-value: #8f8c85; }
 @property --linha { syntax: "<color>"; inherits: true; initial-value: #2a2a2d; }
+@property --verm { syntax: "<color>"; inherits: true; initial-value: #fe2820; }
 
 :root {
   --bg: #0b0b0c;
   --fg: #f1eee7;
   --mut: #8f8c85;
   --linha: #2a2a2d;
+  --verm: #fe2820;
   --tile: #e3e0d7;
   --tinta: #17171a;
   --seta: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23f1eee7' stroke-width='1.5'/></svg>");
@@ -20,14 +23,15 @@
   --gut: 24px;
   --topo: 64px;
   color-scheme: dark;
-  transition: --bg 1.6s ease-in-out, --fg 1.6s ease-in-out, --mut 1.6s ease-in-out, --linha 1.6s ease-in-out;
+  transition: --bg 1.6s ease-in-out, --fg 1.6s ease-in-out, --mut 1.6s ease-in-out, --linha 1.6s ease-in-out, --verm 1.6s ease-in-out;
 }
-/* Tema claro: entra quando a camiseta escolhida é clara. Cinza claro, nunca branco forte. */
+/* Tema claro: entra quando a camiseta escolhida é clara. Cinza claro, nunca branco forte; o vermelho escurece para manter contraste. */
 :root.tema-claro {
   --bg: #d2cfc8;
   --fg: #161619;
   --mut: #69665f;
   --linha: #b3b0a9;
+  --verm: #ad1019;
   --seta: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23161619' stroke-width='1.5'/></svg>");
   color-scheme: light;
 }
@@ -81,7 +85,7 @@ h1, h2, h3, p { margin: 0; }
 @keyframes pulsa-e { 0%, 100% { transform: none; } 50% { transform: translate(-2.4%, 1.2%) rotate(-1deg); } }
 @keyframes pulsa-d { 0%, 100% { transform: none; } 50% { transform: translate(2.4%, -0.8%) rotate(1deg); } }
 .hero__info { position: absolute; color: var(--mut); }
-.hero__info--a { left: var(--gut); top: 24px; }
+.hero__info--a { left: var(--gut); top: 24px; color: var(--verm); }
 .hero__info--b { right: var(--gut); top: 24px; color: var(--fg); }
 .hero__info--c { left: var(--gut); bottom: 24px; }
 .hero__info--d { right: var(--gut); bottom: 24px; color: var(--fg); padding-bottom: 4px; border-bottom: 1px solid var(--fg); }
@@ -92,7 +96,7 @@ h1, h2, h3, p { margin: 0; }
 .faixa__trilho { display: flex; width: max-content; animation: rolar 18s linear infinite; }
 .faixa__grupo { display: flex; flex: none; }
 .faixa__item { display: flex; align-items: center; gap: 26px; padding: 11px 26px 11px 0; font-family: var(--display); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.faixa__item svg { width: 18px; height: 16.2px; fill: currentColor; flex: none; }
+.faixa__item svg { width: 18px; height: 16.2px; fill: var(--verm); flex: none; }
 /* desliza exatamente um trecho: -100% dividido pelo número de cópias (--copias vem do JS) */
 @keyframes rolar { to { transform: translateX(calc(-100% / var(--copias, 2))); } }
 
@@ -103,7 +107,7 @@ h1, h2, h3, p { margin: 0; }
 .catalogo__sub { margin-top: 14px; color: var(--mut); }
 .contagem { color: var(--mut); white-space: nowrap; padding-bottom: 6px; }
 .racha { display: block; width: 100%; height: 28px; margin: 24px 0 0; }
-.racha polyline { fill: none; stroke: var(--fg); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.racha polyline { fill: none; stroke: var(--verm); stroke-width: 1; vector-effect: non-scaling-stroke; }
 
 .barra { display: grid; grid-template-columns: minmax(200px, 320px) 1fr auto; gap: 24px; align-items: center; padding: 20px 0; margin-bottom: 28px; }
 .busca { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 1px solid var(--linha); }
@@ -115,23 +119,25 @@ h1, h2, h3, p { margin: 0; }
 .tamanhos { display: flex; gap: 6px; justify-content: center; }
 .tamanhos button { min-width: 44px; height: 40px; padding: 0 10px; border: 1px solid var(--linha); font-size: 13px; font-weight: 600; }
 .tamanhos button:hover { border-color: var(--fg); }
-.tamanhos button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tamanhos button[aria-pressed="true"] { color: var(--fg); border-color: var(--verm); box-shadow: inset 0 0 0 1px var(--verm); }
 .ordem { display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); }
 .ordem select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--linha); background: var(--bg) var(--seta) no-repeat right 12px center / 12px; color: var(--fg); font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
 
-.grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px 16px; }
+.grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 16px; }
 .card { display: block; }
-.card__tile { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; }
-.card__tile > svg { position: absolute; inset: 0; width: 100%; height: 100%; padding: 9%; }
-.card__tile > svg.frente { opacity: 0; transition: opacity .25s ease; }
+.card__tile { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
+.card__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.card__foto--costas { opacity: 0; transition: opacity .25s ease; }
+/* No hover aparecem as costas e o quadro ganha a sombra deslocada vermelha dos cards dos stories. */
 @media (hover: hover) {
-  .card:hover .card__tile > svg.frente { opacity: 1; }
-  .card:hover .card__nome { text-decoration: underline; text-underline-offset: 4px; }
+  .card:hover .card__foto--costas { opacity: 1; }
+  .card:hover .card__tile { transform: translate(-4px, -4px); box-shadow: 4px 4px 0 var(--verm); }
+  .card:hover .card__nome { text-decoration: underline; text-decoration-color: var(--verm); text-underline-offset: 4px; }
 }
 .card__num { position: absolute; left: 14px; top: 12px; z-index: 2; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
 .card__selo { position: absolute; right: 0; bottom: 16px; z-index: 2; background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px 6px 14px; }
-.card--out .card__tile > svg { opacity: .4; }
-.card--out:hover .card__tile > svg.frente { opacity: 0; }
+.card--out .card__foto--frente { opacity: .4; }
+.card--out:hover .card__foto--costas { opacity: 0; }
 .card__info { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .card__nome { font-weight: 600; }
 .card__nome span { color: var(--mut); margin-left: 8px; }
@@ -149,14 +155,13 @@ h1, h2, h3, p { margin: 0; }
 /* Produto */
 .produto { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); gap: 64px; max-width: var(--max); margin: 0 auto; padding: 32px var(--gut) 112px; }
 .galeria { position: sticky; top: calc(var(--topo) + 24px); align-self: start; }
-.galeria__principal { position: relative; aspect-ratio: 1; background: var(--tile); }
-.galeria__principal > span { display: block; width: 100%; height: 100%; padding: 5%; }
-.galeria__principal svg { width: 100%; height: 100%; }
-.galeria__num { position: absolute; left: 18px; top: 16px; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
-.galeria__miniaturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
-.galeria__miniaturas button { aspect-ratio: 1; background: var(--tile); border: 2px solid transparent; padding: 7%; }
-.galeria__miniaturas button[aria-selected="true"] { border-color: var(--fg); }
-.galeria__miniaturas svg { width: 100%; height: 100%; }
+.galeria__principal { position: relative; aspect-ratio: 1; background: var(--tile); outline: 1px solid var(--linha); }
+.galeria__principal .foto { width: 100%; height: 100%; object-fit: cover; }
+.galeria__num { position: absolute; left: 18px; top: 16px; z-index: 2; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
+.galeria__miniaturas { display: flex; gap: 10px; margin-top: 10px; }
+.galeria__miniaturas button { flex: 0 0 calc((100% - 20px) / 3); aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--tile); border: 2px solid var(--linha); }
+.galeria__miniaturas button[aria-selected="true"] { border-color: var(--verm); }
+.galeria__miniaturas .foto { width: 100%; height: 100%; object-fit: cover; }
 
 .compra { max-width: 560px; }
 .compra .migalha { display: flex; gap: 10px; color: var(--mut); }
@@ -167,16 +172,17 @@ h1, h2, h3, p { margin: 0; }
 .rotulo b { color: var(--fg); font-weight: 500; }
 .cores { display: flex; gap: 12px; margin-bottom: 28px; }
 .cores button { width: 34px; height: 34px; background: var(--c); border: 1px solid var(--linha); }
-.cores button[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 3px; }
+.cores button[aria-pressed="true"] { outline: 2px solid var(--verm); outline-offset: 3px; }
 .tam { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .tam button { flex: 1 1 0; min-width: 60px; height: 52px; border: 1px solid var(--linha); font-size: 14px; font-weight: 600; }
 .tam button:hover:not([disabled]) { border-color: var(--fg); }
-.tam button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tam button[aria-pressed="true"] { color: var(--fg); border-color: var(--verm); box-shadow: inset 0 0 0 1px var(--verm); }
 .tam button[disabled] { color: var(--mut); cursor: not-allowed; }
 .tam button[disabled] span { text-decoration: line-through; }
 .caimento { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mut); margin-bottom: 28px; }
-.caimento svg { width: 16px; height: 14.4px; flex: none; }
-.cta { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 62px; background: var(--fg); color: var(--bg); font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.caimento svg { width: 16px; height: 14.4px; flex: none; color: var(--verm); }
+/* Botão de pedido no vermelho da marca, como o "envie quero" dos stories; texto branco nos dois temas. */
+.cta { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 62px; background: var(--verm); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .cta svg { width: 20px; height: 20px; }
 .cta:hover { filter: brightness(1.14); }
 .cta[aria-disabled="true"] { background: none; color: var(--mut); border: 1px solid var(--linha); cursor: not-allowed; }
@@ -195,7 +201,7 @@ table.medidas th { color: var(--mut); }
 .tambem { max-width: var(--max); margin: 0 auto; padding: 0 var(--gut) 120px; }
 .tambem__cab { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 24px; }
 .tambem h2 { font-family: var(--display); font-weight: 400; font-size: 32px; line-height: 1; text-transform: uppercase; }
-.tambem .grade { gap: 36px 16px; }
+.tambem .grade { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px 16px; }
 
 /* Rodapé */
 .rodape { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 80px var(--gut) 28px; border-top: 1px solid var(--linha); text-align: center; }
@@ -234,7 +240,7 @@ table.medidas th { color: var(--mut); }
 
 /* Responsivo */
 @media (max-width: 1024px) {
-  .grade { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tambem .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .produto { grid-template-columns: minmax(0, 1fr) minmax(320px, .9fr); gap: 40px; }
   .compra h1 { font-size: 44px; }
 }
