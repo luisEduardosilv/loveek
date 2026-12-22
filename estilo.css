@@ -125,19 +125,38 @@ h1, h2, h3, p { margin: 0; }
 
 .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 16px; }
 .card { display: block; }
-.card__tile { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
-.card__foto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.card__foto--costas { opacity: 0; transition: opacity .25s ease; }
-/* No hover aparecem as costas e o quadro ganha a sombra deslocada vermelha dos cards dos stories. */
+/* Card com mais de uma foto é um carrossel: a trilho desliza uma foto por vez (--pos, em --n fatias) e o arrasto
+   soma o deslocamento do dedo (--dx). Arrastar no celular ou apertar a seta no computador troca a foto sem fim. */
+.card__tile { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; touch-action: pan-y; user-select: none; -webkit-touch-callout: none; }
+.card__trilho { --pos: 0; --n: 1; display: flex; height: 100%; width: calc(var(--n) * 100%); transform: translate3d(calc(var(--pos) * -100% / var(--n) + var(--dx, 0px)), 0, 0); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.card__slide { flex: 0 0 calc(100% / var(--n)); height: 100%; }
+.card__foto { width: 100%; height: 100%; object-fit: cover; }
+.card--arrastando .card__trilho, .card__trilho--salto { transition: none; }
+.card__link { position: absolute; inset: 0; z-index: 1; -webkit-user-drag: none; }
+/* No computador, o hover mostra as setas e as bolinhas, e o quadro ganha a sombra deslocada vermelha dos cards dos stories.
+   Foco vindo do teclado também mostra; o clique de mouse não, para a seta não ficar presa na tela depois que o mouse sai. */
+.card__seta { position: absolute; top: 50%; z-index: 3; width: 36px; height: 36px; margin-top: -18px; display: grid; place-items: center; background: var(--bg); color: var(--fg); opacity: 0; transition: opacity .2s ease, filter .2s ease; }
+.card__seta--ant { left: 10px; }
+.card__seta--prox { right: 10px; }
+.card__seta svg { width: 18px; height: 18px; }
+.card__seta--ant svg { transform: scaleX(-1); }
+.card__seta:hover { filter: brightness(1.5); }
+.card__bolinhas { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 3; display: flex; justify-content: center; gap: 6px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.card__bolinhas i { width: 6px; height: 6px; background: var(--tinta); opacity: .28; transition: opacity .25s ease, background-color .25s ease; }
+.card__bolinhas i.card__bolinha--ativa { opacity: 1; background: var(--verm); }
 @media (hover: hover) {
-  .card:hover .card__foto--costas { opacity: 1; }
   .card:hover .card__tile { transform: translate(-4px, -4px); box-shadow: 4px 4px 0 var(--verm); }
   .card:hover .card__nome { text-decoration: underline; text-decoration-color: var(--verm); text-underline-offset: 4px; }
+  .card:hover .card__seta, .card:hover .card__bolinhas, .card:has(:focus-visible) .card__seta, .card:has(:focus-visible) .card__bolinhas { opacity: 1; }
 }
-.card__num { position: absolute; left: 14px; top: 12px; z-index: 2; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
-.card__selo { position: absolute; right: 0; bottom: 16px; z-index: 2; background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px 6px 14px; }
-.card--out .card__foto--frente { opacity: .4; }
-.card--out:hover .card__foto--costas { opacity: 0; }
+/* No celular não há seta, e as bolinhas só aparecem a partir do primeiro arrasto do card. */
+@media (hover: none) {
+  .card__seta { display: none; }
+  .card--vendo .card__bolinhas { opacity: 1; }
+}
+.card__num { position: absolute; left: 14px; top: 12px; z-index: 2; pointer-events: none; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
+.card__selo { position: absolute; right: 0; bottom: 16px; z-index: 2; pointer-events: none; background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px 6px 14px; }
+.card--out .card__trilho { opacity: .4; }
 .card__info { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .card__nome { font-weight: 600; }
 .card__nome span { color: var(--mut); margin-left: 8px; }
@@ -233,6 +252,7 @@ table.medidas th { color: var(--mut); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .faixa__trilho { animation: none; }
+  .card__trilho { transition: none; }
   :root { transition: none; }
   .logo__e, .logo__d, .revela { transition: none; animation: none; }
   .revela { opacity: 1; transform: none; }

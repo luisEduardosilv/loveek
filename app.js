@@ -32,24 +32,41 @@
   }
 
   const TAMANHO_CARD = "(min-width: 641px) 30vw, 50vw";
+  const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
+
+  // Card com mais de uma foto é um carrossel: a trilho traz uma cópia da última foto antes e da primeira depois,
+  // para poder rodar sem fim. A foto abre o produto; a seta (no computador) e o arrasto trocam a foto.
   function cardHTML(v, i) {
     const esgotado = !L.temEstoque(v);
     const tamanhos = L.TAMANHOS.map(function (t) {
       return '<li class="' + (v.estoque[t] ? "" : "out") + '">' + t + "</li>";
     }).join("");
+    const varias = v.vistas.length > 1;
+    const link = "produto.html?p=" + v.id;
+    const slide = function (vista, copia) {
+      return '<div class="card__slide"' + (copia ? ' aria-hidden="true"' : "") + ">" +
+        L.fotoHTML(v, vista, { classe: "card__foto", sizes: TAMANHO_CARD }) + "</div>";
+    };
     return (
-      '<a class="card revela' + (esgotado ? " card--out" : "") + '" href="produto.html?p=' + v.id + '" style="--i:' + (i % 8) + '">' +
+      '<article class="card revela' + (esgotado ? " card--out" : "") + '"' + (varias ? ' data-fotos="' + v.vistas.length + '"' : "") + ' style="--i:' + (i % 8) + '">' +
         '<div class="card__tile">' +
+          '<div class="card__trilho"' + (varias ? ' style="--pos:1;--n:' + (v.vistas.length + 2) + '"' : "") + ">" +
+            (varias ? slide(v.vistas[v.vistas.length - 1], true) : "") +
+            v.vistas.map(function (vista) { return slide(vista, false); }).join("") +
+            (varias ? slide(v.vistas[0], true) : "") +
+          "</div>" +
+          '<a class="card__link" href="' + link + '" aria-label="' + v.produto.nome + " " + v.cor.nome + '"></a>' +
           '<span class="card__num" aria-hidden="true">' + numero(v) + "</span>" +
-          // Frente sempre visível; as costas aparecem no hover, onde existe foto das costas.
-          L.fotoHTML(v, "frente", { classe: "card__foto card__foto--frente", sizes: TAMANHO_CARD }) +
-          (v.vistas.indexOf("costas") !== -1 ? L.fotoHTML(v, "costas", { classe: "card__foto card__foto--costas", sizes: TAMANHO_CARD }) : "") +
+          (varias ?
+            '<button type="button" class="card__seta card__seta--ant" data-dir="-1" aria-label="Foto anterior">' + SETA + "</button>" +
+            '<button type="button" class="card__seta card__seta--prox" data-dir="1" aria-label="Próxima foto">' + SETA + "</button>" : "") +
+          (varias ? '<div class="card__bolinhas" aria-hidden="true"><i class="card__bolinha--ativa"></i>' + v.vistas.slice(1).map(function () { return "<i></i>"; }).join("") + "</div>" : "") +
           (esgotado ? '<span class="card__selo">Esgotado</span>' : "") +
         "</div>" +
-        '<div class="card__info"><h3 class="card__nome">' + curto(v.produto) + "<span>" + v.cor.nome + "</span></h3>" +
+        '<div class="card__info"><h3 class="card__nome"><a href="' + link + '">' + curto(v.produto) + "<span>" + v.cor.nome + "</span></a></h3>" +
           '<span class="preco">' + L.brl(v.produto.preco) + "</span></div>" +
         '<ul class="card__tamanhos" aria-label="Tamanhos disponíveis">' + tamanhos + "</ul>" +
-      "</a>"
+      "</article>"
     );
   }
 
@@ -65,6 +82,87 @@
   }
 
   window.LOVEEK_UI = { curto: curto, numero: numero, cardHTML: cardHTML, revelar: revelar, temaAnterior: temaAnterior, gravarTema: gravarTema, aposPrimeiroPintura: aposPrimeiroPintura };
+
+  // Carrossel do card. Arrastar a foto (ou apertar a seta) vira para a próxima sem fim: ao chegar numa cópia,
+  // a trilho pula para a foto de verdade sem animação — como as duas são iguais, o salto é invisível.
+  const ARRASTO_MIN = 40;
+  function prepararCard(card) {
+    if (card._trilho) return;
+    card._trilho = card.querySelector(".card__trilho");
+    card._bolinhas = card.querySelectorAll(".card__bolinhas i");
+    card._n = +card.getAttribute("data-fotos");
+    card._pos = 1;
+  }
+  function por(card, pos, salto) {
+    card._pos = pos;
+    if (salto) card._trilho.classList.add("card__trilho--salto");
+    card._trilho.style.setProperty("--pos", pos);
+    if (salto) { void card._trilho.offsetWidth; card._trilho.classList.remove("card__trilho--salto"); }
+  }
+  function virar(card, dir) {
+    prepararCard(card);
+    if (card._animando) por(card, card._pos, true);
+    if (card._pos === card._n + 1) por(card, 1, true);
+    else if (card._pos === 0) por(card, card._n, true);
+    card._animando = true;
+    por(card, card._pos + dir, false);
+    const ativa = (card._pos - 1 + card._n) % card._n;
+    card._bolinhas.forEach(function (b, k) { b.classList.toggle("card__bolinha--ativa", k === ativa); });
+  }
+  const cardDo = function (e) { return e.target.closest ? e.target.closest(".card[data-fotos]") : null; };
+  document.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    const card = cardDo(e);
+    if (!card || e.target.closest(".card__seta")) return;
+    prepararCard(card);
+    if (card._animando) { por(card, card._pos, true); card._animando = false; }
+    card._arrastando = true;
+    card._x0 = e.clientX;
+    card._dx = 0;
+    card._moveu = false;
+    try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  document.addEventListener("pointermove", function (e) {
+    const card = cardDo(e);
+    if (!card || !card._arrastando) return;
+    card._dx = e.clientX - card._x0;
+    if (!card._moveu) {
+      if (Math.abs(card._dx) < 6) return;
+      card._moveu = true;
+      card.classList.add("card--arrastando", "card--vendo");
+    }
+    card._trilho.style.setProperty("--dx", card._dx.toFixed(1) + "px");
+  });
+  function soltar(e, cancelado) {
+    const card = cardDo(e);
+    if (!card || !card._arrastando) return;
+    card._arrastando = false;
+    card.classList.remove("card--arrastando");
+    card._trilho.style.removeProperty("--dx");
+    if (!card._moveu || cancelado || Math.abs(card._dx) < Math.max(ARRASTO_MIN, card.offsetWidth * 0.12)) return;
+    virar(card, card._dx < 0 ? 1 : -1);
+  }
+  document.addEventListener("pointerup", function (e) { soltar(e, false); });
+  document.addEventListener("pointercancel", function (e) { soltar(e, true); });
+  document.addEventListener("transitionend", function (e) {
+    const card = cardDo(e);
+    if (!card || e.target !== card._trilho || e.propertyName !== "transform") return;
+    card._animando = false;
+    if (card._pos === card._n + 1) por(card, 1, true);
+    else if (card._pos === 0) por(card, card._n, true);
+  });
+  // Depois de um arrasto o clique não pode abrir o produto; e a seta vira a foto em vez de navegar.
+  document.addEventListener("click", function (e) {
+    const card = cardDo(e);
+    if (card && card._moveu) { e.preventDefault(); e.stopPropagation(); card._moveu = false; }
+  }, true);
+  document.addEventListener("click", function (e) {
+    const seta = e.target.closest(".card__seta");
+    if (seta) virar(seta.closest(".card"), +seta.getAttribute("data-dir"));
+  });
+  document.addEventListener("dragstart", function (e) {
+    if (e.target.closest(".card__tile")) e.preventDefault();
+  });
 
   // Marca, WhatsApp e elementos compartilhados
   const porId = function (id) { return document.getElementById(id); };
