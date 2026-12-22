@@ -7,7 +7,8 @@
   const CORACAO = '<svg viewBox="7.5 23.5 448.5 406" aria-hidden="true" focusable="false" fill="currentColor"><use href="#lk-coracao"/></svg>';
 
   const params = new URLSearchParams(location.search);
-  let variante = L.variantePorId(params.get("p")) || L.variantes()[0];
+  // A camiseta vem do endereço (produto.html?p=…) ou, no site publicado, da própria página (data-produto no body).
+  let variante = L.variantePorId(params.get("p")) || L.variantePorId(document.body.getAttribute("data-produto")) || L.variantes()[0];
   let tamanho = null;
   let vista = 0;                       // posição da foto na galeria
   let primeiraRenderizacao = true;
@@ -36,7 +37,7 @@
   // Galeria: carrossel sem giro com as fotos da camiseta e, embaixo, uma miniatura por foto.
   function galeriaHTML(v) {
     const varias = v.vistas.length > 1;
-    return '<div class="galeria__principal' + (varias ? " carrossel" : "") + '"' + (varias ? ' data-fotos="' + v.vistas.length + '"' : "") + ">" +
+    return '<div class="galeria__principal identidade-cortes' + (varias ? " carrossel" : "") + '"' + (varias ? ' data-fotos="' + v.vistas.length + '"' : "") + ">" +
         '<span class="galeria__num" aria-hidden="true">nº ' + UI.numero(v) + "</span>" +
         '<div class="carrossel__trilho"' + (varias ? " data-trilho" : "") + ' style="--pos:' + vista + ";--n:" + v.vistas.length + '">' +
           v.vistas.map(function (x) {
@@ -51,7 +52,7 @@
       (varias ?
         '<div class="galeria__miniaturas' + (v.vistas.length > 3 ? " galeria__miniaturas--muitas" : "") + '" role="tablist" aria-label="Fotos">' +
           v.vistas.map(function (x, k) {
-            return '<button type="button" role="tab" data-indice="' + k + '" aria-selected="' + (vista === k) + '">' +
+            return '<button type="button" role="tab" data-indice="' + k + '" data-vista="' + x + '" aria-selected="' + (vista === k) + '">' +
               L.fotoHTML(v, x, { sizes: "(min-width: 861px) 17vw, 30vw" }) + "</button>";
           }).join("") +
         "</div>" : "");
@@ -80,9 +81,10 @@
     }
     const metaTema = document.getElementById("cor-tema");
     if (metaTema) metaTema.setAttribute("content", claro ? "#d2cfc8" : "#0b0b0c");
-    if (params.get("p") !== v.id) {
+    // Trocou de camiseta: o endereço acompanha.
+    if (params.get("p") !== v.id && document.body.getAttribute("data-produto") !== v.id) {
       params.set("p", v.id);
-      history.replaceState(null, "", "produto.html?" + params.toString());
+      history.replaceState(null, "", L.pagina(v));
     }
     vista = Math.min(vista, v.vistas.length - 1);
 

@@ -109,6 +109,11 @@ window.LOVEEK = (function () {
     ].join("\n");
   }
 
+  // Endereço da página de uma camiseta. No site publicado cada uma tem a própria página (preparar_site.py as gera).
+  function pagina(v) {
+    return v.id + ".html";
+  }
+
   function linkWhatsApp(texto) {
     return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(texto);
   }
@@ -131,6 +136,7 @@ window.LOVEEK = (function () {
     temEstoque: temEstoque,
     fotoSrc: fotoSrc,
     fotoHTML: fotoHTML,
+    pagina: pagina,
     mensagem: mensagem,
     linkWhatsApp: linkWhatsApp,
   };

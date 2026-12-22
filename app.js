@@ -58,7 +58,7 @@
       return '<li class="' + (v.estoque[t] ? "" : "out") + '">' + t + "</li>";
     }).join("");
     const varias = v.vistas.length > 1;
-    const link = "produto.html?p=" + v.id;
+    const link = L.pagina(v);
     const slide = function (vista, copia) {
       return '<div class="carrossel__slide"' + (copia ? ' aria-hidden="true"' : "") + ">" +
         L.fotoHTML(v, vista, { sizes: TAMANHO_CARD }) + "</div>";
@@ -278,6 +278,21 @@
   if (wordmarkRodape) wordmarkRodape.innerHTML = logo("wordmark");
   const coracaoVazio = porId("coracao-vazio");
   if (coracaoVazio) coracaoVazio.innerHTML = logo("coracao");
+  const coracaoPerdido = porId("coracao-perdido");
+  if (coracaoPerdido) coracaoPerdido.innerHTML = logo("coracao");
+
+  // Identidade dos stories: o wordmark repetido em contorno atrás do rodapé, como o fundo dos cards.
+  const rodape = document.querySelector(".rodape");
+  if (rodape) {
+    rodape.insertAdjacentHTML("afterbegin",
+      '<svg class="identidade-padrao" aria-hidden="true" focusable="false">' +
+        '<defs><pattern id="lk-padrao" width="660" height="150" patternUnits="userSpaceOnUse">' +
+          '<use href="#lk-wordmark" x="18" y="14" width="294" height="43.3" fill="none" stroke="currentColor" stroke-width="5"/>' +
+          '<use href="#lk-wordmark" x="348" y="89" width="294" height="43.3" fill="none" stroke="currentColor" stroke-width="5"/>' +
+        "</pattern></defs>" +
+        '<rect width="100%" height="100%" fill="url(#lk-padrao)"/>' +
+      "</svg>");
+  }
   const fala = L.linkWhatsApp("Olá, LoveeK!");
   const whatsRodape = porId("whats-rodape");
   if (whatsRodape) whatsRodape.href = fala;
@@ -345,8 +360,9 @@
   if (faixa) {
     const itens = ["Loveek®", "Drop 001", "Oversized", "Urban Culture", "Originalidade", "Seja."];
     const coracao = '<svg viewBox="7.5 23.5 448.5 406" aria-hidden="true" focusable="false"><use href="#lk-coracao"/></svg>';
-    const grupo = '<div class="faixa__grupo">' + itens.map(function (t) {
-      return '<span class="faixa__item">' + t + coracao + "</span>";
+    // Identidade dos stories: palavras alternadas sobre um bloco vermelho inclinado, como na fita dos cards.
+    const grupo = '<div class="faixa__grupo">' + itens.map(function (t, k) {
+      return '<span class="faixa__item' + (k % 2 ? " faixa__item--vermelho" : "") + '"><b>' + t + "</b>" + coracao + "</span>";
     }).join("") + "</div>";
     const montar = function () {
       faixa.innerHTML = grupo;
