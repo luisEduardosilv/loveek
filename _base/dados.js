@@ -3,7 +3,7 @@
 // Fotos: _base/fotos/<camiseta>-<cor>-<vista>-<600|1200>.jpg, geradas por ferramentas/gerar_fotos.py
 // a partir do que está em material/camisetas/.
 window.LOVEEK = (function () {
-  const WHATSAPP = "5549991456547";
+  const WHATSAPP = "5549988450666";
   const INSTAGRAM = "https://www.instagram.com/loveek.streetwear";
   const DROP = "DROP 001";
   const FOTOS = "_base/fotos/";
