@@ -24,18 +24,34 @@
         });
       }, { rootMargin: "0px 0px -6% 0px" })
     : null;
+  // Carrossel que chega perto da tela carrega todas as fotos: as que estão fora do quadro não contam como visíveis para o
+  // carregamento preguiçoso e abririam um quadro vazio no primeiro arrasto.
+  const proximidade = "IntersectionObserver" in window
+    ? new IntersectionObserver(function (entradas) {
+        entradas.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.querySelectorAll("img[loading]").forEach(function (img) { img.loading = "eager"; });
+          proximidade.unobserve(e.target);
+        });
+      }, { rootMargin: "300px" })
+    : null;
   function revelar(escopo) {
     escopo.querySelectorAll(".revela").forEach(function (el) {
       if (el.classList.contains("revela--visto")) return;
       if (observador) observador.observe(el); else el.classList.add("revela--visto");
+    });
+    if (proximidade) escopo.querySelectorAll("[data-fotos]").forEach(function (caixa) {
+      if (caixa._previsto) return;
+      caixa._previsto = true;
+      proximidade.observe(caixa);
     });
   }
 
   const TAMANHO_CARD = "(min-width: 641px) 30vw, 50vw";
   const SETA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
 
-  // Card com mais de uma foto é um carrossel: a trilho traz uma cópia da última foto antes e da primeira depois,
-  // para poder rodar sem fim. A foto abre o produto; a seta (no computador) e o arrasto trocam a foto.
+  // Card com mais de uma foto é um carrossel sem fim: a trilho traz uma cópia da última foto antes e da primeira depois.
+  // A foto abre o produto; as setas (no computador) e o arrasto trocam a foto.
   function cardHTML(v, i) {
     const esgotado = !L.temEstoque(v);
     const tamanhos = L.TAMANHOS.map(function (t) {
@@ -44,13 +60,13 @@
     const varias = v.vistas.length > 1;
     const link = "produto.html?p=" + v.id;
     const slide = function (vista, copia) {
-      return '<div class="card__slide"' + (copia ? ' aria-hidden="true"' : "") + ">" +
-        L.fotoHTML(v, vista, { classe: "card__foto", sizes: TAMANHO_CARD }) + "</div>";
+      return '<div class="carrossel__slide"' + (copia ? ' aria-hidden="true"' : "") + ">" +
+        L.fotoHTML(v, vista, { sizes: TAMANHO_CARD }) + "</div>";
     };
     return (
-      '<article class="card revela' + (esgotado ? " card--out" : "") + '"' + (varias ? ' data-fotos="' + v.vistas.length + '"' : "") + ' style="--i:' + (i % 8) + '">' +
+      '<article class="card carrossel revela' + (esgotado ? " card--out" : "") + '"' + (varias ? ' data-fotos="' + v.vistas.length + '" data-loop' : "") + ' style="--i:' + (i % 8) + '">' +
         '<div class="card__tile">' +
-          '<div class="card__trilho"' + (varias ? ' style="--pos:1;--n:' + (v.vistas.length + 2) + '"' : "") + ">" +
+          '<div class="carrossel__trilho"' + (varias ? ' data-trilho style="--pos:1;--n:' + (v.vistas.length + 2) + '"' : "") + ">" +
             (varias ? slide(v.vistas[v.vistas.length - 1], true) : "") +
             v.vistas.map(function (vista) { return slide(vista, false); }).join("") +
             (varias ? slide(v.vistas[0], true) : "") +
@@ -58,9 +74,9 @@
           '<a class="card__link" href="' + link + '" aria-label="' + v.produto.nome + " " + v.cor.nome + '"></a>' +
           '<span class="card__num" aria-hidden="true">' + numero(v) + "</span>" +
           (varias ?
-            '<button type="button" class="card__seta card__seta--ant" data-dir="-1" aria-label="Foto anterior">' + SETA + "</button>" +
-            '<button type="button" class="card__seta card__seta--prox" data-dir="1" aria-label="Próxima foto">' + SETA + "</button>" : "") +
-          (varias ? '<div class="card__bolinhas" aria-hidden="true"><i class="card__bolinha--ativa"></i>' + v.vistas.slice(1).map(function () { return "<i></i>"; }).join("") + "</div>" : "") +
+            '<button type="button" class="carrossel__seta carrossel__seta--ant" data-dir="-1" aria-label="Foto anterior">' + SETA + "</button>" +
+            '<button type="button" class="carrossel__seta carrossel__seta--prox" data-dir="1" aria-label="Próxima foto">' + SETA + "</button>" : "") +
+          (varias ? '<div class="carrossel__bolinhas" data-bolinhas aria-hidden="true"><i class="carrossel__bolinha--ativa"></i>' + v.vistas.slice(1).map(function () { return "<i></i>"; }).join("") + "</div>" : "") +
           (esgotado ? '<span class="card__selo">Esgotado</span>' : "") +
         "</div>" +
         '<div class="card__info"><h3 class="card__nome"><a href="' + link + '">' + curto(v.produto) + "<span>" + v.cor.nome + "</span></a></h3>" +
@@ -81,87 +97,173 @@
     requestAnimationFrame(function () { setTimeout(fn, 90); });
   }
 
-  window.LOVEEK_UI = { curto: curto, numero: numero, cardHTML: cardHTML, revelar: revelar, temaAnterior: temaAnterior, gravarTema: gravarTema, aposPrimeiroPintura: aposPrimeiroPintura };
+  window.LOVEEK_UI = { curto: curto, numero: numero, cardHTML: cardHTML, revelar: revelar, temaAnterior: temaAnterior, gravarTema: gravarTema, aposPrimeiroPintura: aposPrimeiroPintura, mostrarFoto: mostrarFoto, SETA: SETA };
 
-  // Carrossel do card. Arrastar a foto (ou apertar a seta) vira para a próxima sem fim: ao chegar numa cópia,
-  // a trilho pula para a foto de verdade sem animação — como as duas são iguais, o salto é invisível.
+  // Carrossel dos cards e da galeria do produto. Um elemento [data-fotos] guarda a trilho [data-trilho], as setas
+  // [data-dir] e, quando tem, as bolinhas [data-bolinhas]. Arrastar ou apertar a seta troca de foto. Com data-loop não tem
+  // fim: ao chegar numa cópia, a trilho pula para a foto de verdade sem animação — como as duas são iguais, o salto é
+  // invisível. Sem data-loop, para nas pontas e a seta de cada ponta some.
   const ARRASTO_MIN = 40;
-  function prepararCard(card) {
-    if (card._trilho) return;
-    card._trilho = card.querySelector(".card__trilho");
-    card._bolinhas = card.querySelectorAll(".card__bolinhas i");
-    card._n = +card.getAttribute("data-fotos");
-    card._pos = 1;
+  function preparar(caixa) {
+    if (caixa._trilho) return;
+    caixa._trilho = caixa.querySelector("[data-trilho]");
+    caixa._bolinhas = caixa.querySelectorAll("[data-bolinhas] i");
+    caixa._setas = { "-1": caixa.querySelector('[data-dir="-1"]'), "1": caixa.querySelector('[data-dir="1"]') };
+    caixa._n = +caixa.getAttribute("data-fotos");
+    caixa._loop = caixa.hasAttribute("data-loop");
+    caixa._pos = caixa._loop ? 1 : +(caixa._trilho.style.getPropertyValue("--pos") || 0);
   }
-  function por(card, pos, salto) {
-    card._pos = pos;
-    if (salto) card._trilho.classList.add("card__trilho--salto");
-    card._trilho.style.setProperty("--pos", pos);
-    if (salto) { void card._trilho.offsetWidth; card._trilho.classList.remove("card__trilho--salto"); }
+  function por(caixa, pos, salto) {
+    caixa._pos = pos;
+    if (salto) caixa._trilho.classList.add("carrossel__trilho--salto");
+    caixa._trilho.style.setProperty("--pos", pos);
+    if (salto) { void caixa._trilho.offsetWidth; caixa._trilho.classList.remove("carrossel__trilho--salto"); }
   }
-  function virar(card, dir) {
-    prepararCard(card);
-    if (card._animando) por(card, card._pos, true);
-    if (card._pos === card._n + 1) por(card, 1, true);
-    else if (card._pos === 0) por(card, card._n, true);
-    card._animando = true;
-    por(card, card._pos + dir, false);
-    const ativa = (card._pos - 1 + card._n) % card._n;
-    card._bolinhas.forEach(function (b, k) { b.classList.toggle("card__bolinha--ativa", k === ativa); });
+  function concluir(caixa) {
+    if (!caixa._animando) return;
+    por(caixa, caixa._pos, true);
+    caixa._animando = false;
   }
-  const cardDo = function (e) { return e.target.closest ? e.target.closest(".card[data-fotos]") : null; };
+  // Número da foto que está na frente (de 0 a n-1), mesmo quando a trilho está numa cópia
+  function atual(caixa) {
+    return caixa._loop ? (caixa._pos - 1 + caixa._n) % caixa._n : caixa._pos;
+  }
+  // Avisa qual é a foto atual: marca a bolinha, esconde a seta de cada ponta (sem giro) e avisa a página (evento "foto").
+  function bolinha(caixa, k) {
+    caixa._bolinhas.forEach(function (b, i) { b.classList.toggle("carrossel__bolinha--ativa", i === k); });
+  }
+  function pintar(caixa) {
+    const k = atual(caixa);
+    bolinha(caixa, k);
+    if (!caixa._loop && caixa._setas[1]) {
+      caixa._setas[-1].hidden = k === 0;
+      caixa._setas[1].hidden = k === caixa._n - 1;
+    }
+    caixa.dispatchEvent(new CustomEvent("foto", { bubbles: true, detail: { pos: k } }));
+  }
+  // Hover do card: a próxima foto vem por cima da atual com um fade, sem mexer na trilho.
+  function espiar(caixa, ligar) {
+    const sobreposta = caixa._trilho.querySelector(".carrossel__slide--sobreposta");
+    if (ligar) {
+      if (sobreposta || caixa._animando) return;
+      const proxima = caixa._trilho.querySelectorAll(".carrossel__slide")[caixa._pos + 1];
+      if (!proxima) return;
+      proxima.classList.add("carrossel__slide--sobreposta");
+      void proxima.offsetWidth;
+      proxima.classList.add("carrossel__slide--visivel");
+      bolinha(caixa, (atual(caixa) + 1) % caixa._n);
+    } else if (sobreposta) {
+      sobreposta.classList.remove("carrossel__slide--visivel");
+      bolinha(caixa, atual(caixa));
+    }
+  }
+  // Quando a pessoa usa seta ou arrasto com a foto do hover na tela, essa foto vira a atual na hora (as duas são iguais,
+  // então não aparece salto) e o carrossel segue deslizando dali.
+  function assumirEspiada(caixa) {
+    if (!caixa._trilho.querySelector(".carrossel__slide--sobreposta")) return;
+    caixa._trilho.querySelector(".carrossel__slide--sobreposta").classList.remove("carrossel__slide--sobreposta", "carrossel__slide--visivel");
+    por(caixa, caixa._pos + 1, true);
+    bolinha(caixa, atual(caixa));
+  }
+  // Uma foto para o lado; sem giro, não passa das pontas.
+  function virar(caixa, dir) {
+    preparar(caixa);
+    if (!caixa._loop && (caixa._pos + dir < 0 || caixa._pos + dir >= caixa._n)) return;
+    concluir(caixa);
+    assumirEspiada(caixa);
+    if (caixa._loop) {
+      if (caixa._pos === caixa._n + 1) por(caixa, 1, true);
+      else if (caixa._pos === 0) por(caixa, caixa._n, true);
+    }
+    caixa._animando = true;
+    por(caixa, caixa._pos + dir, false);
+    pintar(caixa);
+  }
+  // Leva até uma foto específica — a página do produto usa quando a pessoa toca numa miniatura.
+  function mostrarFoto(caixa, indice, animar) {
+    preparar(caixa);
+    indice = Math.min(Math.max(indice, 0), caixa._n - 1);
+    concluir(caixa);
+    caixa._animando = !!animar;
+    por(caixa, caixa._loop ? indice + 1 : indice, !animar);
+    pintar(caixa);
+  }
+  const caixaDo = function (e) { return e.target.closest ? e.target.closest("[data-fotos]") : null; };
   document.addEventListener("pointerdown", function (e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
-    const card = cardDo(e);
-    if (!card || e.target.closest(".card__seta")) return;
-    prepararCard(card);
-    if (card._animando) { por(card, card._pos, true); card._animando = false; }
-    card._arrastando = true;
-    card._x0 = e.clientX;
-    card._dx = 0;
-    card._moveu = false;
+    const caixa = caixaDo(e);
+    if (!caixa || e.target.closest("[data-dir]")) return;
+    preparar(caixa);
+    concluir(caixa);
+    assumirEspiada(caixa);
+    caixa._arrastando = true;
+    caixa._x0 = e.clientX;
+    caixa._dx = 0;
+    caixa._moveu = false;
     try { e.target.setPointerCapture(e.pointerId); } catch (err) {}
   });
   document.addEventListener("pointermove", function (e) {
-    const card = cardDo(e);
-    if (!card || !card._arrastando) return;
-    card._dx = e.clientX - card._x0;
-    if (!card._moveu) {
-      if (Math.abs(card._dx) < 6) return;
-      card._moveu = true;
-      card.classList.add("card--arrastando", "card--vendo");
+    const caixa = caixaDo(e);
+    if (!caixa || !caixa._arrastando) return;
+    caixa._dx = e.clientX - caixa._x0;
+    if (!caixa._moveu) {
+      if (Math.abs(caixa._dx) < 6) return;
+      caixa._moveu = true;
+      caixa.classList.add("carrossel--arrastando", "carrossel--vendo");
     }
-    card._trilho.style.setProperty("--dx", card._dx.toFixed(1) + "px");
+    caixa._trilho.style.setProperty("--dx", caixa._dx.toFixed(1) + "px");
   });
   function soltar(e, cancelado) {
-    const card = cardDo(e);
-    if (!card || !card._arrastando) return;
-    card._arrastando = false;
-    card.classList.remove("card--arrastando");
-    card._trilho.style.removeProperty("--dx");
-    if (!card._moveu || cancelado || Math.abs(card._dx) < Math.max(ARRASTO_MIN, card.offsetWidth * 0.12)) return;
-    virar(card, card._dx < 0 ? 1 : -1);
+    const caixa = caixaDo(e);
+    if (!caixa || !caixa._arrastando) return;
+    caixa._arrastando = false;
+    caixa.classList.remove("carrossel--arrastando");
+    caixa._trilho.style.removeProperty("--dx");
+    if (!caixa._moveu || cancelado || Math.abs(caixa._dx) < Math.max(ARRASTO_MIN, caixa.offsetWidth * 0.12)) return;
+    virar(caixa, caixa._dx < 0 ? 1 : -1);
   }
   document.addEventListener("pointerup", function (e) { soltar(e, false); });
   document.addEventListener("pointercancel", function (e) { soltar(e, true); });
   document.addEventListener("transitionend", function (e) {
-    const card = cardDo(e);
-    if (!card || e.target !== card._trilho || e.propertyName !== "transform") return;
-    card._animando = false;
-    if (card._pos === card._n + 1) por(card, 1, true);
-    else if (card._pos === 0) por(card, card._n, true);
+    // Terminou o fade da foto do hover: ela volta ao lugar na trilho.
+    if (e.propertyName === "opacity" && e.target.classList.contains("carrossel__slide--sobreposta") && !e.target.classList.contains("carrossel__slide--visivel")) {
+      e.target.classList.remove("carrossel__slide--sobreposta");
+      return;
+    }
+    const caixa = caixaDo(e);
+    if (!caixa || e.target !== caixa._trilho || e.propertyName !== "transform") return;
+    caixa._animando = false;
+    if (caixa._loop && caixa._pos === caixa._n + 1) por(caixa, 1, true);
+    else if (caixa._loop && caixa._pos === 0) por(caixa, caixa._n, true);
   });
-  // Depois de um arrasto o clique não pode abrir o produto; e a seta vira a foto em vez de navegar.
+  // Depois de um arrasto o clique não pode virar navegação; e a seta troca a foto em vez de navegar.
   document.addEventListener("click", function (e) {
-    const card = cardDo(e);
-    if (card && card._moveu) { e.preventDefault(); e.stopPropagation(); card._moveu = false; }
+    const caixa = caixaDo(e);
+    if (caixa && caixa._moveu) { e.preventDefault(); e.stopPropagation(); caixa._moveu = false; }
   }, true);
   document.addEventListener("click", function (e) {
-    const seta = e.target.closest(".card__seta");
-    if (seta) virar(seta.closest(".card"), +seta.getAttribute("data-dir"));
+    const seta = e.target.closest("[data-dir]");
+    if (seta) virar(seta.closest("[data-fotos]"), +seta.getAttribute("data-dir"));
   });
   document.addEventListener("dragstart", function (e) {
-    if (e.target.closest(".card__tile")) e.preventDefault();
+    if (e.target.closest("[data-fotos]")) e.preventDefault();
+  });
+  // No computador, passar o mouse sobre um card mostra a próxima foto (as costas) por cima da atual, com um fade —
+  // como era antes do carrossel; a trilho não desliza. Ao sair, a foto some.
+  function deMouseNoCard(e) {
+    if (e.pointerType === "touch") return null;
+    const caixa = caixaDo(e);
+    if (!caixa || (e.relatedTarget && caixa.contains(e.relatedTarget))) return null;
+    preparar(caixa);
+    return caixa._loop ? caixa : null;
+  }
+  document.addEventListener("pointerover", function (e) {
+    const caixa = deMouseNoCard(e);
+    if (caixa && atual(caixa) === 0) espiar(caixa, true);
+  });
+  document.addEventListener("pointerout", function (e) {
+    const caixa = deMouseNoCard(e);
+    if (caixa) espiar(caixa, false);
   });
 
   // Marca, WhatsApp e elementos compartilhados
@@ -242,7 +344,7 @@
   const faixa = porId("faixa");
   if (faixa) {
     const itens = ["Loveek®", "Drop 001", "Oversized", "Urban Culture", "Originalidade", "Seja."];
-    const coracao = '<svg viewBox="13.5 29.5 436.5 394" aria-hidden="true" focusable="false"><use href="#lk-coracao"/></svg>';
+    const coracao = '<svg viewBox="7.5 23.5 448.5 406" aria-hidden="true" focusable="false"><use href="#lk-coracao"/></svg>';
     const grupo = '<div class="faixa__grupo">' + itens.map(function (t) {
       return '<span class="faixa__item">' + t + coracao + "</span>";
     }).join("") + "</div>";

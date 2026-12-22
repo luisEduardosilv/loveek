@@ -96,7 +96,7 @@ h1, h2, h3, p { margin: 0; }
 .faixa__trilho { display: flex; width: max-content; animation: rolar 18s linear infinite; }
 .faixa__grupo { display: flex; flex: none; }
 .faixa__item { display: flex; align-items: center; gap: 26px; padding: 11px 26px 11px 0; font-family: var(--display); font-size: 20px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
-.faixa__item svg { width: 18px; height: 16.2px; fill: var(--verm); flex: none; }
+.faixa__item svg { width: 18px; aspect-ratio: 448.5 / 406; fill: var(--verm); flex: none; overflow: visible; }
 /* desliza exatamente um trecho: -100% dividido pelo número de cópias (--copias vem do JS) */
 @keyframes rolar { to { transform: translateX(calc(-100% / var(--copias, 2))); } }
 
@@ -124,39 +124,47 @@ h1, h2, h3, p { margin: 0; }
 .ordem select { appearance: none; -webkit-appearance: none; height: 44px; padding: 0 36px 0 14px; border: 1px solid var(--linha); background: var(--bg) var(--seta) no-repeat right 12px center / 12px; color: var(--fg); font-size: 13px; letter-spacing: 0; text-transform: none; cursor: pointer; }
 
 .grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 16px; }
+/* Carrossel dos cards do catálogo e da galeria do produto: a trilho desliza uma foto por vez (--pos, em --n fatias) e o
+   arrasto soma o deslocamento do dedo (--dx). O elemento com data-fotos guarda a trilho, as setas e as bolinhas. */
+.carrossel { touch-action: pan-y; user-select: none; -webkit-touch-callout: none; }
+.carrossel__trilho { --pos: 0; --n: 1; position: relative; display: flex; height: 100%; width: calc(var(--n) * 100%); transform: translate3d(calc(var(--pos) * -100% / var(--n) + var(--dx, 0px)), 0, 0); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.carrossel__slide { flex: 0 0 calc(100% / var(--n)); height: 100%; }
+.carrossel__trilho .foto { width: 100%; height: 100%; object-fit: cover; }
+.carrossel--arrastando .carrossel__trilho, .carrossel__trilho--salto { transition: none; }
+/* Hover do card: a próxima foto vem por cima da atual com um fade (como era antes do carrossel), sem deslizar a trilho. */
+/* A trilho está deslocada --pos fotos para a esquerda, então a foto do hover entra a essa distância do começo dela: fica exatamente sobre a atual. */
+.carrossel__slide--sobreposta { position: absolute; left: calc(var(--pos) * 100% / var(--n)); top: 0; width: calc(100% / var(--n)); height: 100%; z-index: 1; opacity: 0; transition: opacity .25s ease; }
+.carrossel__slide--sobreposta.carrossel__slide--visivel { opacity: 1; }
+.carrossel__seta { position: absolute; top: 50%; z-index: 3; width: 36px; height: 36px; margin-top: -18px; display: grid; place-items: center; background: var(--bg); color: var(--fg); outline: 1px solid var(--linha); transition: opacity .2s ease, filter .2s ease; }
+.carrossel__seta svg { width: 18px; height: 18px; }
+.carrossel__seta--ant { left: 10px; }
+.carrossel__seta--prox { right: 10px; }
+.carrossel__seta--ant svg { transform: scaleX(-1); }
+.carrossel__seta:hover { filter: brightness(1.5); }
+.carrossel__bolinhas { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 3; display: flex; justify-content: center; gap: 6px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.carrossel__bolinhas i { width: 6px; height: 6px; background: var(--tinta); opacity: .28; transition: opacity .25s ease, background-color .25s ease; }
+.carrossel__bolinhas i.carrossel__bolinha--ativa { opacity: 1; background: var(--verm); }
+
+/* Card do catálogo */
 .card { display: block; }
-/* Card com mais de uma foto é um carrossel: a trilho desliza uma foto por vez (--pos, em --n fatias) e o arrasto
-   soma o deslocamento do dedo (--dx). Arrastar no celular ou apertar a seta no computador troca a foto sem fim. */
-.card__tile { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; touch-action: pan-y; user-select: none; -webkit-touch-callout: none; }
-.card__trilho { --pos: 0; --n: 1; display: flex; height: 100%; width: calc(var(--n) * 100%); transform: translate3d(calc(var(--pos) * -100% / var(--n) + var(--dx, 0px)), 0, 0); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
-.card__slide { flex: 0 0 calc(100% / var(--n)); height: 100%; }
-.card__foto { width: 100%; height: 100%; object-fit: cover; }
-.card--arrastando .card__trilho, .card__trilho--salto { transition: none; }
+.card__tile { position: relative; aspect-ratio: 1; background: var(--tile); overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
 .card__link { position: absolute; inset: 0; z-index: 1; -webkit-user-drag: none; }
+.card .carrossel__seta { opacity: 0; }
 /* No computador, o hover mostra as setas e as bolinhas, e o quadro ganha a sombra deslocada vermelha dos cards dos stories.
    Foco vindo do teclado também mostra; o clique de mouse não, para a seta não ficar presa na tela depois que o mouse sai. */
-.card__seta { position: absolute; top: 50%; z-index: 3; width: 36px; height: 36px; margin-top: -18px; display: grid; place-items: center; background: var(--bg); color: var(--fg); opacity: 0; transition: opacity .2s ease, filter .2s ease; }
-.card__seta--ant { left: 10px; }
-.card__seta--prox { right: 10px; }
-.card__seta svg { width: 18px; height: 18px; }
-.card__seta--ant svg { transform: scaleX(-1); }
-.card__seta:hover { filter: brightness(1.5); }
-.card__bolinhas { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 3; display: flex; justify-content: center; gap: 6px; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
-.card__bolinhas i { width: 6px; height: 6px; background: var(--tinta); opacity: .28; transition: opacity .25s ease, background-color .25s ease; }
-.card__bolinhas i.card__bolinha--ativa { opacity: 1; background: var(--verm); }
 @media (hover: hover) {
   .card:hover .card__tile { transform: translate(-4px, -4px); box-shadow: 4px 4px 0 var(--verm); }
   .card:hover .card__nome { text-decoration: underline; text-decoration-color: var(--verm); text-underline-offset: 4px; }
-  .card:hover .card__seta, .card:hover .card__bolinhas, .card:has(:focus-visible) .card__seta, .card:has(:focus-visible) .card__bolinhas { opacity: 1; }
+  .card:hover .carrossel__seta, .card:hover .carrossel__bolinhas, .card:has(:focus-visible) .carrossel__seta, .card:has(:focus-visible) .carrossel__bolinhas { opacity: 1; }
 }
 /* No celular não há seta, e as bolinhas só aparecem a partir do primeiro arrasto do card. */
 @media (hover: none) {
-  .card__seta { display: none; }
-  .card--vendo .card__bolinhas { opacity: 1; }
+  .card .carrossel__seta { display: none; }
+  .card.carrossel--vendo .carrossel__bolinhas { opacity: 1; }
 }
 .card__num { position: absolute; left: 14px; top: 12px; z-index: 2; pointer-events: none; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
 .card__selo { position: absolute; right: 0; bottom: 16px; z-index: 2; pointer-events: none; background: var(--bg); color: var(--fg); font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 6px 12px 6px 14px; }
-.card--out .card__trilho { opacity: .4; }
+.card--out .carrossel__trilho { opacity: .4; }
 .card__info { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
 .card__nome { font-weight: 600; }
 .card__nome span { color: var(--mut); margin-left: 8px; }
@@ -174,11 +182,46 @@ h1, h2, h3, p { margin: 0; }
 /* Produto */
 .produto { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); gap: 64px; max-width: var(--max); margin: 0 auto; padding: 32px var(--gut) 112px; }
 .galeria { position: sticky; top: calc(var(--topo) + 24px); align-self: start; }
-.galeria__principal { position: relative; aspect-ratio: 1; background: var(--tile); outline: 1px solid var(--linha); }
-.galeria__principal .foto { width: 100%; height: 100%; object-fit: cover; }
-.galeria__num { position: absolute; left: 18px; top: 16px; z-index: 2; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
-.galeria__miniaturas { display: flex; gap: 10px; margin-top: 10px; }
+/* Galeria do produto: o mesmo carrossel, sem giro — a seta de cada ponta some quando chega nela. No celular as setas ficam
+   sempre visíveis; no computador só aparecem com o mouse sobre a foto. */
+.galeria__principal { position: relative; aspect-ratio: 1; background: var(--tile); outline: 1px solid var(--linha); overflow: hidden; }
+.galeria__principal .carrossel__seta { width: 44px; height: 44px; margin-top: -22px; }
+.galeria__principal .carrossel__seta--ant { left: 14px; }
+.galeria__principal .carrossel__seta--prox { right: 14px; }
+.galeria__principal .carrossel__seta svg { width: 20px; height: 20px; }
+@media (hover: hover) {
+  .galeria__principal .carrossel__seta { opacity: 0; }
+  .galeria__principal:hover .carrossel__seta, .galeria__principal:has(:focus-visible) .carrossel__seta { opacity: 1; }
+}
+/* Lupa no computador, como nos produtos da Amazon: com o mouse sobre a foto, um retângulo marca a região e uma janela ao
+   lado mostra a mesma região ampliada. No celular não existe. */
+.galeria__lente { position: absolute; z-index: 2; display: none; pointer-events: none; background: rgba(11, 11, 12, .16); outline: 1px solid rgba(11, 11, 12, .5); }
+.galeria__principal--lupa .galeria__lente { display: block; }
+.galeria__principal .carrossel__trilho { cursor: zoom-in; }
+.galeria__zoom { position: fixed; z-index: 15; display: none; pointer-events: none; background: var(--tile) no-repeat; outline: 1px solid var(--linha); }
+.galeria__zoom--aberta { display: block; }
+@media (hover: none) { .galeria__lente, .galeria__zoom { display: none !important; } }
+/* Foto grande: clicar na foto da galeria abre esta tela por cima do site, com setas, contagem e fechar. */
+.luz { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: rgba(11, 11, 12, .96); color: #f1eee7; animation: luz-entra .25s ease; }
+@keyframes luz-entra { from { opacity: 0; } }
+.luz__fechar { position: absolute; right: 16px; top: 16px; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; color: #f1eee7; }
+.luz__fechar svg { width: 24px; height: 24px; }
+.luz__fechar:hover { filter: brightness(1.5); }
+.luz--sem-aro .luz__fechar:focus { outline: none; }
+.luz__contagem { position: absolute; left: 24px; top: 28px; z-index: 3; color: #8f8c85; }
+.luz__palco { position: relative; width: min(92vw, 86vh, 1200px); aspect-ratio: 1; overflow: hidden; }
+.luz__palco .carrossel__slide { display: grid; place-items: center; }
+.luz__palco .foto { width: 100%; height: 100%; object-fit: contain; }
+.luz__palco .carrossel__seta { width: 48px; height: 48px; margin-top: -24px; background: rgba(11, 11, 12, .82); color: #f1eee7; outline-color: rgba(241, 238, 231, .3); }
+.luz__palco .carrossel__seta svg { width: 22px; height: 22px; }
+.luz__palco .carrossel__seta--ant { left: 12px; }
+.luz__palco .carrossel__seta--prox { right: 12px; }
+body.luz-aberta { overflow: hidden; }
+.galeria__num { position: absolute; left: 18px; top: 16px; z-index: 2; pointer-events: none; font-family: var(--mono); font-size: 11px; letter-spacing: .06em; color: var(--tinta); }
+.galeria__miniaturas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .galeria__miniaturas button { flex: 0 0 calc((100% - 20px) / 3); aspect-ratio: 1; padding: 0; overflow: hidden; background: var(--tile); border: 2px solid var(--linha); }
+/* Com mais de três fotos, as miniaturas ficam menores, quatro por linha */
+.galeria__miniaturas--muitas button { flex-basis: calc((100% - 30px) / 4); }
 .galeria__miniaturas button[aria-selected="true"] { border-color: var(--verm); }
 .galeria__miniaturas .foto { width: 100%; height: 100%; object-fit: cover; }
 
@@ -199,7 +242,7 @@ h1, h2, h3, p { margin: 0; }
 .tam button[disabled] { color: var(--mut); cursor: not-allowed; }
 .tam button[disabled] span { text-decoration: line-through; }
 .caimento { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--mut); margin-bottom: 28px; }
-.caimento svg { width: 16px; height: 14.4px; flex: none; color: var(--verm); }
+.caimento svg { width: 16px; aspect-ratio: 448.5 / 406; flex: none; color: var(--verm); overflow: visible; }
 /* Botão de pedido no vermelho da marca, como o "envie quero" dos stories; texto branco nos dois temas. */
 .cta { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 62px; background: var(--verm); color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .cta svg { width: 20px; height: 20px; }
@@ -252,7 +295,8 @@ table.medidas th { color: var(--mut); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .faixa__trilho { animation: none; }
-  .card__trilho { transition: none; }
+  .carrossel__trilho, .carrossel__slide--sobreposta { transition: none; }
+  .luz { animation: none; }
   :root { transition: none; }
   .logo__e, .logo__d, .revela { transition: none; animation: none; }
   .revela { opacity: 1; transform: none; }
